@@ -3084,7 +3084,7 @@ function goPage(p){
 
 function closeM(id){document.getElementById(id).classList.remove('on')}
 function toast(m){const t=document.getElementById('tst');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
-function copyIC(){if(!uData?.inviteCode)return;navigator.clipboard.writeText(uData.inviteCode);toast('📋 Kode referral disalin!')}
+function copyIC(){const code=String(uData?.inviteCode||rawUData?.inviteCode||'').trim();if(!code)return;const refUrl=`${window.location.origin}/?ref=${encodeURIComponent(code)}`;navigator.clipboard.writeText(refUrl);toast('📋 Link referral disalin: '+refUrl)}
 
 window.addEventListener('DOMContentLoaded',()=>{
   genStars();ldU();
@@ -3097,6 +3097,14 @@ window.addEventListener('DOMContentLoaded',()=>{
   } else if (rawUData && rawUData.username) {
     enterApp();
     syncActiveMemberFromSupabase();
+  }
+  const refParam = new URLSearchParams(window.location.search).get('ref');
+  if (refParam) {
+    const inpRefEl = document.getElementById('inpRef');
+    if (inpRefEl) inpRefEl.value = refParam.trim().toUpperCase();
+    if (isLog && typeof togAuth === 'function') {
+      togAuth();
+    }
   }
   loadAdminAnnouncement();
 });
